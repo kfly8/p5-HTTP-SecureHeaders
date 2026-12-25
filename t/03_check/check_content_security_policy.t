@@ -56,6 +56,8 @@ my @NG = (
     "block-all-mixed-content 'self'",
     "fenced-frame-src",
     "require-trusted-types-for",
+    "require-trusted-types-for script",
+    "require-trusted-types-for 'scripts'",
 
     "default-src 'self'\r\nSet-Cookie: a=b",
     "default-src 'self'\n",

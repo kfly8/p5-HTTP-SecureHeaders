@@ -136,7 +136,7 @@ sub _apply {
         'fenced-frame-src' => sub { 1 }, # serialized-source-list
 
         # refs https://w3c.github.io/trusted-types/dist/spec/#integration-with-content-security-policy
-        'require-trusted-types-for' => sub { 1 }, # trusted-types-sink-group-keyword *( required-ascii-whitespace trusted-types-sink-group-keyword )
+        'require-trusted-types-for' => sub { $_[0] eq "'script'" }, # the only trusted-types-sink-group
         'trusted-types'             => sub { 1 }, # "" / tt-expression *( required-ascii-whitespace tt-expression )
 
         # refs https://w3c.github.io/webappsec-upgrade-insecure-requests/#delivery
