@@ -42,6 +42,10 @@ jobs:
           cpm install -g HTTP::Headers::Fast
           cpm install -g Plack
 
+      - name: Install Test2::Tools::FastCheck
+        if: ${{ matrix.perl >= 5.36 }}
+        run: cpm install -g Test2::Tools::FastCheck
+
       - run: perl Build.PL
       - run: ./Build
       - run: ./Build test
