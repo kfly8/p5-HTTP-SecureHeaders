@@ -23,6 +23,16 @@ my @OK = (
     "sandbox allow-forms allow-scripts",
     "default-src 'self'; sandbox; img-src *",
 
+    "upgrade-insecure-requests",
+    "default-src https:; upgrade-insecure-requests",
+    "upgrade-insecure-requests; default-src https:",
+    "block-all-mixed-content",
+    "fenced-frame-src https:",
+    "require-trusted-types-for 'script'",
+    "trusted-types",
+    "trusted-types 'none'",
+    "trusted-types foo bar 'allow-duplicates'; require-trusted-types-for 'script'",
+
     "default-src 'self';",
     "default-src 'self'; ",
     "default-src 'self';; img-src *",
@@ -41,6 +51,11 @@ my @NG = (
     "default-src ",
 
     "webrtc 'hoge'",
+
+    "upgrade-insecure-requests 1",
+    "block-all-mixed-content 'self'",
+    "fenced-frame-src",
+    "require-trusted-types-for",
 
     "default-src 'self'\r\nSet-Cookie: a=b",
     "default-src 'self'\n",
