@@ -1,71 +1,14 @@
 name: test
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call: # by release.yml
+permissions:
+  contents: read
 jobs:
-  build:
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        perl:
-          [
-            "5.44",
-            "5.42",
-            "5.40",
-            "5.38",
-            "5.36",
-            "5.34",
-            "5.32",
-            "5.30",
-            "5.28",
-            "5.26",
-            "5.24",
-          ]
-        include:
-          - perl: 5.40
-            coverage: true
-    name: Perl ${{ matrix.perl }}
-    steps:
-      - uses: actions/checkout@v4
-      - name: Setup perl
-        uses: shogo82148/actions-setup-perl@v1
-        with:
-          perl-version: ${{ matrix.perl }}
-
-      - name: Install dependencies
-        run: cpm install -g --with-all
-
-      - name: Install optional deps
-        run: |
-          cpm install -g HTTP::Headers
-          cpm install -g HTTP::Headers::Fast
-          cpm install -g Plack
-
-      - name: Install Test2::Tools::FastCheck
-        if: ${{ matrix.perl >= 5.36 }}
-        run: cpm install -g Test2::Tools::FastCheck
-
-      - run: perl Build.PL
-      - run: ./Build
-      - run: ./Build test
-
-      - name: Run coverage
-        if: ${{ matrix.coverage }}
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          cpm install -g Devel::Cover::Report::Coveralls
-          cover -test -report coveralls -ignore_re '^/opt'
-
-  misspell:
-    runs-on: ubuntu-latest
-    name: misspell
-    steps:
-    - name: Checkout
-      uses: actions/checkout@v4
-
-    - name: Run misspell
-      uses: reviewdog/action-misspell@v1
-      with:
-        github_token: ${{ secrets.github_token }}
-        reporter: github-pr-review
-        locale: "US"
+  test:
+    uses: kfly8/cpan-workflows/.github/workflows/test.yml@bd6e41278228e8316d188637751444575b5ffb72 # main
+    with:
+      modules: HTTP::Headers HTTP::Headers::Fast Plack
+      coverage: true
