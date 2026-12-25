@@ -16,6 +16,6 @@ jobs:
       attestations: write
       contents: write
       id-token: write
-    uses: kfly8/cpan-workflows/.github/workflows/release.yml@bd6e41278228e8316d188637751444575b5ffb72 # main
+    uses: kfly8/cpan-workflows/.github/workflows/release.yml@64ac6ea25c1b813cfd2f2e7f9f5e4016bd8415bd # main
     secrets:
       PAUSE_TOKEN: ${{ secrets.PAUSE_TOKEN }}
