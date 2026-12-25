@@ -11,6 +11,10 @@ my @OK = (
     # default case
     "default-src 'self' https:; font-src 'self' https: data:; img-src 'self' https: data:; object-src 'none'; script-src https:; style-src 'self' https: 'unsafe-inline'",
 
+    "img-src *",
+    "report-to 0",
+    "default-src 'self'; img-src *; script-src https:",
+
     "webrtc 'allow'",
     "webrtc 'block'",
 );
@@ -27,6 +31,12 @@ my @NG = (
     "default-src ",
 
     "webrtc 'hoge'",
+
+    "default-src 'self'\r\nSet-Cookie: a=b",
+    "default-src 'self'\n",
+    "default-src 'self';\nimg-src 'self'",
+    "default-src 'self', script-src 'self'",
+    "!default-src 'self'",
 );
 
 subtest 'OK cases' => sub {
