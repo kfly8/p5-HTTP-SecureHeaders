@@ -4,13 +4,13 @@
       "kfly8 <kfly@cpan.org>"
    ],
    "dynamic_config" : 0,
-   "generated_by" : "Minilla/v3.1.25, CPAN::Meta::Converter version 2.150010",
+   "generated_by" : "Minilla/v3.3.2",
    "license" : [
       "perl_5"
    ],
    "meta-spec" : {
       "url" : "http://search.cpan.org/perldoc?CPAN::Meta::Spec",
-      "version" : 2
+      "version" : "2"
    },
    "name" : "HTTP-SecureHeaders",
    "no_index" : {
@@ -63,7 +63,7 @@
          "web" : "https://github.com/kfly8/p5-HTTP-SecureHeaders"
       }
    },
-   "version" : "v0.20.0",
+   "version" : "v0.21.0",
    "x_authority" : "cpan:KFLY",
    "x_contributors" : [
       "kobaken <kentafly88@gmail.com>"
