@@ -7,6 +7,7 @@ Revision history for Perl extension HTTP-SecureHeaders
     - Fix content_security_policy refusing values of one character, such as "img-src *"
     - Refuse line breaks, commas and invalid characters anywhere in content_security_policy
     - Refuse a content_security_policy without any directive, such as "" or ";;"
+    - Accept upgrade-insecure-requests, block-all-mixed-content, require-trusted-types-for, trusted-types and fenced-frame-src in content_security_policy
     - Accept sandbox without a value, spaces before a semicolon, and nothing between semicolons, in content_security_policy
 
 0.02 2025-02-16T09:05:09Z

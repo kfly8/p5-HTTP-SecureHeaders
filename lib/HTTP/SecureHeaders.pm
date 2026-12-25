@@ -131,7 +131,27 @@ sub _apply {
         'navigate-to'     => sub { 1 }, # serialized-source-list
         'report-uri'      => sub { 1 }, # uri-reference *( required-ascii-whitespace uri-reference )
         'report-to'       => sub { 1 }, # token
+
+        # refs https://wicg.github.io/fenced-frame/#new-csp-directive
+        'fenced-frame-src' => sub { 1 }, # serialized-source-list
+
+        # refs https://w3c.github.io/trusted-types/dist/spec/#integration-with-content-security-policy
+        'require-trusted-types-for' => sub { $_[0] eq "'script'" }, # the only trusted-types-sink-group
+        'trusted-types'             => sub { 1 }, # "" / tt-expression *( required-ascii-whitespace tt-expression )
+
+        # refs https://w3c.github.io/webappsec-upgrade-insecure-requests/#delivery
+        'upgrade-insecure-requests' => sub { !defined $_[0] }, # ""
+
+        # refs https://www.w3.org/TR/mixed-content/#strict-checking
+        'block-all-mixed-content' => sub { !defined $_[0] }, # "", deprecated
     };
+
+    my %value_is_optional = map { $_ => 1 } qw(
+        sandbox
+        trusted-types
+        upgrade-insecure-requests
+        block-all-mixed-content
+    );
 
     sub check_content_security_policy {
         # serialized-directive *( optional-ascii-whitespace ";" [ optional-ascii-whitespace serialized-directive ] )
@@ -155,8 +175,7 @@ sub _apply {
             unless (defined $name) {
                 return !!0
             }
-            # Among these directives, only sandbox is meant to be used without a value
-            unless (defined $value or $name eq 'sandbox') {
+            unless (defined $value or $value_is_optional{$name}) {
                 return !!0
             }
             my $checker = $directive_map->{$name};

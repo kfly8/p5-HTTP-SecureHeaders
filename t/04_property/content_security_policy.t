@@ -13,7 +13,7 @@ my $source = fc->oneof(
 );
 
 my $name = fc->constant_from(
-    qw(default-src script-src style-src img-src connect-src frame-ancestors form-action)
+    qw(default-src script-src style-src img-src connect-src fenced-frame-src frame-ancestors form-action)
 );
 
 my $source_list = fc->tuple($name, fc->array($source, min_length => 1, max_length => 4))
@@ -22,7 +22,11 @@ my $source_list = fc->tuple($name, fc->array($source, min_length => 1, max_lengt
 my $directive = fc->oneof(
     { arbitrary => $source_list, weight => 3 },
     fc->subarray([qw(allow-forms allow-scripts allow-popups)])->map(sub { join ' ', 'sandbox', @{$_[0]} }),
-    fc->constant_from("webrtc 'allow'", "webrtc 'block'"),
+    fc->subarray([qw(foo bar 'allow-duplicates')])->map(sub { join ' ', 'trusted-types', @{$_[0]} }),
+    fc->constant_from(
+        "webrtc 'allow'", "webrtc 'block'", "require-trusted-types-for 'script'",
+        'upgrade-insecure-requests', 'block-all-mixed-content',
+    ),
 );
 
 # refs https://w3c.github.io/webappsec-csp/#csp-header
