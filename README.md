@@ -59,6 +59,7 @@ my $secure_headers = HTTP::SecureHeaders->new(
 
 Apply the HTTP headers set in HTTP::SecureHeaders to $headers.
 $headers must be HTTP::Headers or Plack::Util::headers ( HasMethods\['exists', 'get', 'set'\] ).
+If $headers has a `remove` method, it is used to remove the headers set to OPT\_OUT. Otherwise, they are set to undef.
 
 **NOTE**: HTTP header already set in $headers are not applied:
 

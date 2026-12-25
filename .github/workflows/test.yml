@@ -4,9 +4,12 @@ jobs:
   build:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         perl:
           [
+            "5.44",
+            "5.42",
             "5.40",
             "5.38",
             "5.36",
@@ -16,11 +19,6 @@ jobs:
             "5.28",
             "5.26",
             "5.24",
-            "5.22",
-            "5.20",
-            "5.18",
-            "5.16",
-            "5.14",
           ]
         include:
           - perl: 5.40
@@ -41,6 +39,10 @@ jobs:
           cpm install -g HTTP::Headers
           cpm install -g HTTP::Headers::Fast
           cpm install -g Plack
+
+      - name: Install Test2::Tools::FastCheck
+        if: ${{ matrix.perl >= 5.36 }}
+        run: cpm install -g Test2::Tools::FastCheck
 
       - run: perl Build.PL
       - run: ./Build

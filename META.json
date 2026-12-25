@@ -42,7 +42,7 @@
       },
       "runtime" : {
          "requires" : {
-            "perl" : "5.014000"
+            "perl" : "5.024000"
          }
       },
       "test" : {
