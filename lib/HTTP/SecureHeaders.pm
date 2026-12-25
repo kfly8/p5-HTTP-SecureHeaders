@@ -144,11 +144,19 @@ sub _apply {
         #                        ; above represents all VCHAR characters (%x21-%x7E)
         #                        ; without ";" and "," (%x3B and %x2C respectively)
 
-        my @directives = split ';', $_[0];
+        # Nothing is required between semicolons: browsers skip empty directives
+        my @directives = grep { !m!\A[\t ]*\z! } split ';', $_[0];
+        return !!0 unless @directives;
+
+        my $word = qr/[\x21-\x2B\x2D-\x3A\x3C-\x7E]+/;
         for my $directive (@directives) {
             # Match the whole directive: a line break would let another header in, and a comma would start another policy
-            my ($name, $value) = $directive =~ m!\A[\t ]*([A-Za-z0-9\-]+)[\t ]([\x21-\x2B\x2D-\x7E][\t\x20-\x2B\x2D-\x7E]*)\z!;
-            unless (defined $value) {
+            my ($name, $value) = $directive =~ m!\A[\t ]*([A-Za-z0-9\-]+)(?:[\t ]($word(?:[\t ]+$word)*))?[\t ]*\z!;
+            unless (defined $name) {
+                return !!0
+            }
+            # Among these directives, only sandbox is meant to be used without a value
+            unless (defined $value or $name eq 'sandbox') {
                 return !!0
             }
             my $checker = $directive_map->{$name};

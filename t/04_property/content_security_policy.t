@@ -16,18 +16,30 @@ my $name = fc->constant_from(
     qw(default-src script-src style-src img-src connect-src frame-ancestors form-action)
 );
 
-my $directive = fc->tuple($name, fc->array($source, min_length => 1, max_length => 4))
+my $source_list = fc->tuple($name, fc->array($source, min_length => 1, max_length => 4))
     ->map(sub { my ($name, $sources) = @{$_[0]}; join ' ', $name, @$sources });
 
-my $policy = fc->array($directive, min_length => 1, max_length => 4)
-    ->map(sub { join '; ', @{$_[0]} });
+my $directive = fc->oneof(
+    { arbitrary => $source_list, weight => 3 },
+    fc->subarray([qw(allow-forms allow-scripts allow-popups)])->map(sub { join ' ', 'sandbox', @{$_[0]} }),
+    fc->constant_from("webrtc 'allow'", "webrtc 'block'"),
+);
+
+# refs https://w3c.github.io/webappsec-csp/#csp-header
+my $separator = fc->constant_from('; ', ';', ' ; ', "\t;", ';;', '; ; ');
+
+my $policy = fc->tuple(
+    $directive,
+    fc->array(fc->tuple($separator, $directive), max_length => 3),
+    fc->option($separator, nil => ''),
+)->map(sub { my ($first, $others, $end) = @{$_[0]}; join '', $first, (map { @$_ } @$others), $end });
 
 my $invalid_character = fc->string(unit => 'binary', min_length => 1, max_length => 1)
     ->filter(sub { $_[0] =~ /[^\t\x20-\x2B\x2D-\x7E]/ });
 
 sub is_accepted { HTTP::SecureHeaders::check_content_security_policy($_[0]) }
 
-property 'accepts any list of sources' => [ $policy ], sub {
+property 'accepts valid policies' => [ $policy ], sub {
     my ($policy) = @_;
     ok is_accepted($policy);
 };
@@ -41,6 +53,11 @@ property 'refuses invalid characters, wherever they are' => [ $policy, $invalid_
 property 'refuses invalid names' => [ $directive, fc->constant_from(split //, q{!"#$%&'()*+./:<=>?@[]^_`{|}~}) ], sub {
     my ($directive, $character) = @_;
     ok !is_accepted("$character$directive");
+};
+
+property 'refuses a policy without any directive' => [ fc->string(unit => fc->constant_from(' ', "\t", ';')) ], sub {
+    my ($policy) = @_;
+    ok !is_accepted($policy);
 };
 
 done_testing;
