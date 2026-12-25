@@ -17,6 +17,16 @@ my @OK = (
 
     "webrtc 'allow'",
     "webrtc 'block'",
+    "webrtc 'allow' ; img-src *",
+
+    "sandbox",
+    "sandbox allow-forms allow-scripts",
+    "default-src 'self'; sandbox; img-src *",
+
+    "default-src 'self';",
+    "default-src 'self'; ",
+    "default-src 'self';; img-src *",
+    "; default-src 'self'",
 );
 
 my @NG_for_simplicity = (
@@ -37,6 +47,11 @@ my @NG = (
     "default-src 'self';\nimg-src 'self'",
     "default-src 'self', script-src 'self'",
     "!default-src 'self'",
+
+    "",
+    " ",
+    ";;",
+    "default-src 'self'; img-src",
 );
 
 subtest 'OK cases' => sub {
