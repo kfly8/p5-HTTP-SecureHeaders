@@ -8,7 +8,7 @@ permissions:
   contents: read
 jobs:
   test:
-    uses: kfly8/cpan-workflows/.github/workflows/test.yml@64ac6ea25c1b813cfd2f2e7f9f5e4016bd8415bd # main
+    uses: kfly8/cpan-workflows/.github/workflows/test.yml@ca16972791e8de31dee004e11277a9aacb2aaa44 # v1.0.0
     with:
       modules: HTTP::Headers HTTP::Headers::Fast Plack
       coverage: true
