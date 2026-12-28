@@ -42,6 +42,22 @@ subtest 'object not having get and set methods' => sub {
     like $@, qr/unknown headers/;
 };
 
+subtest 'object not having exists method' => sub {
+    {
+        package SomeHeaders4;
+        sub new { bless {}, $_[0] }
+        sub get { }
+        sub set { }
+    }
+    my $headers = SomeHeaders4->new;
+
+    local $@;
+    eval {
+        $secure_headers->apply($headers);
+    };
+    like $@, qr/unknown headers/;
+};
+
 subtest 'object not having set methods' => sub {
     {
         package SomeHeaders3;
